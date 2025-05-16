@@ -1,5 +1,6 @@
 package org.lilbrocodes.parrier.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -10,10 +11,13 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.util.Identifier;
 import org.lilbrocodes.parrier.networking.FreezeEffectPayload;
 import org.lilbrocodes.parrier.networking.ParryPayload;
+import org.lilbrocodes.parrier.registries.Textures;
 
 import java.util.Map;
 
@@ -57,8 +61,20 @@ public class ParrierClient implements ClientModInitializer {
     }
 
     public static void onHudRender(DrawContext context) {
-        if (screenFlashed) context.fill(0, 0, context.getScaledWindowWidth(), context.getScaledWindowHeight(), 0x88ffffff);
+        if (screenFlashed) {
+            context.drawTexture(
+                Textures.PARRY_OVERLAY,
+                0, 0,
+                0f, 0f,
+                context.getScaledWindowWidth(),
+                context.getScaledWindowHeight(),
+                context.getScaledWindowWidth(),
+                context.getScaledWindowHeight()
+            );
+        }
     }
+
+
 
     public static void handleFreezePacket(MinecraftClient client, ClientPlayNetworkHandler playNetworkHandler, PacketByteBuf packetByteBuf, PacketSender packetSender) {
         Map<String, Boolean> freezeState = FreezeEffectPayload.read(packetByteBuf).state();
