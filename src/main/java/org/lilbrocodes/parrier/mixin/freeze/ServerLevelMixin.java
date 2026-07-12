@@ -1,9 +1,9 @@
 package org.lilbrocodes.parrier.mixin.freeze;
 
-import net.minecraft.block.Block;
-import net.minecraft.fluid.Fluid;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
 import org.lilbrocodes.parrier.Parrier;
 import org.lilbrocodes.parrier.client.ParrierClient;
 import org.lilbrocodes.parrier.config.ParrierConfig;
@@ -19,8 +19,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mixin(ServerWorld.class)
-public abstract class ServerWorldMixin {
+/**
+ * Mojang name for Yarn's {@code ServerWorld}. {@code tickBlock}/{@code tickFluid} keep their
+ * Yarn names in Mojang mappings too; Yarn's {@code ServerWorld#updateNeighbors(BlockPos, Block)}
+ * is Mojang's {@code ServerLevel#blockUpdated(BlockPos, Block)}.
+ */
+@Mixin(ServerLevel.class)
+public abstract class ServerLevelMixin {
     @Shadow protected abstract void tickBlock(BlockPos pos, Block block);
 
     @Shadow protected abstract void tickFluid(BlockPos pos, Fluid fluid);
@@ -66,7 +71,7 @@ public abstract class ServerWorldMixin {
         }
     }
 
-    @Inject(method = "updateNeighbors", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "blockUpdated", at = @At("HEAD"), cancellable = true)
     public void pauseNeighborUpdates4(BlockPos pos, Block block, CallbackInfo ci) {
         if (Environment.isClient()) {
             if (ParrierClient.blocksFrozen) ci.cancel();

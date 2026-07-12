@@ -1,15 +1,15 @@
 package org.lilbrocodes.parrier.registries;
 
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 import org.lilbrocodes.parrier.Parrier;
 
 public class Sounds {
-    public static final SoundEvent PARRY = Registry.register(Registries.SOUND_EVENT, Identifier.of(Parrier.MOD_ID, "parry"), SoundEvent.of(Identifier.of(Parrier.MOD_ID, "parry")));
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, Parrier.MOD_ID);
 
-    public static void register() {
-
-    }
+    public static final RegistryObject<SoundEvent> PARRY = SOUNDS.register("parry",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Parrier.MOD_ID, "parry")));
 }

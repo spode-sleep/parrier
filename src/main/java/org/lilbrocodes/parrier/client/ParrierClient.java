@@ -1,32 +1,28 @@
 package org.lilbrocodes.parrier.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.lilbrocodes.parrier.Parrier;
 import org.lilbrocodes.parrier.config.ParrierConfig;
 import org.lilbrocodes.parrier.networking.FreezeEffectPayload;
+import org.lilbrocodes.parrier.networking.NetworkHandler;
 import org.lilbrocodes.parrier.networking.ParryPayload;
 import org.lilbrocodes.parrier.registries.Textures;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.Map;
 
-public class ParrierClient implements ClientModInitializer {
-    public static final KeyBinding PARRY_KEYBIND = new KeyBinding(
+public class ParrierClient {
+    public static final KeyMapping PARRY_KEYBIND = new KeyMapping(
             "key.parrier.parry",
-            InputUtil.Type.KEYSYM,
-            InputUtil.GLFW_KEY_R,
+            GLFW.GLFW_KEY_R,
             "category.parrier.parrier"
     );
 
@@ -46,50 +42,22 @@ public class ParrierClient implements ClientModInitializer {
     public static boolean blocksFrozen = false;
     public static boolean particlesFrozen = false;
 
-    @Override
-    public void onInitializeClient() {
-        KeyBindingHelper.registerKeyBinding(PARRY_KEYBIND);
-        FreezeEffectPayload.registerReceiver();
-
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            boolean bl = false;
-            while (PARRY_KEYBIND.wasPressed()) {
-                if (client.player == null || screenFlashed || aiFrozen || movementFrozen || animationsFrozen
-                        || (ParrierConfig.oneParryAtATime && parryAnimationTicks > 0)) break;
-                ClientPlayNetworking.send(new ParryPayload(true));
-                parryTicks = 4;
-                bl = true;
-            }
-            if (!bl && parryTicks > 0) {
-                parryTicks --;
-            }
-            if (parryAnimationTicks > 0) {
-                parryAnimationTicks --;
-            }
-        });
-
-        HudRenderCallback.EVENT.register((drawContext, tickDelta) -> onHudRender(drawContext));
-
-    }
-
-    public static void onHudRender(DrawContext context) {
+    public static void onHudRender(GuiGraphics graphics, int width, int height) {
         if (screenFlashed) {
-            context.drawTexture(
-                Textures.PARRY_OVERLAY,
-                0, 0,
-                0f, 0f,
-                context.getScaledWindowWidth(),
-                context.getScaledWindowHeight(),
-                context.getScaledWindowWidth(),
-                context.getScaledWindowHeight()
+            graphics.blit(
+                    Textures.PARRY_OVERLAY,
+                    0, 0,
+                    0f, 0f,
+                    width,
+                    height,
+                    width,
+                    height
             );
         }
     }
 
-
-
-    public static void handleFreezePacket(MinecraftClient client, ClientPlayNetworkHandler playNetworkHandler, PacketByteBuf packetByteBuf, PacketSender packetSender) {
-        Map<String, Boolean> freezeState = FreezeEffectPayload.read(packetByteBuf).state();
+    public static void handleFreezePacket(FreezeEffectPayload payload) {
+        Map<String, Boolean> freezeState = payload.state();
         screenFlashed = freezeState.get("flashScreen");
         aiFrozen = freezeState.get("freezeAi");
         movementFrozen = freezeState.get("freezeMovement");
@@ -98,6 +66,43 @@ public class ParrierClient implements ClientModInitializer {
         particlesFrozen = freezeState.get("freezeParticles");
         if (screenFlashed) {
             parryAnimationTicks = PARRY_ANIMATION_TICKS;
+        }
+    }
+
+    @Mod.EventBusSubscriber(modid = Parrier.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static class ClientModEvents {
+        @SubscribeEvent
+        public static void registerKeys(RegisterKeyMappingsEvent event) {
+            event.register(PARRY_KEYBIND);
+        }
+
+        @SubscribeEvent
+        public static void registerOverlay(RegisterGuiOverlaysEvent event) {
+            event.registerAboveAll("parry_overlay", (gui, graphics, partialTick, width, height) -> onHudRender(graphics, width, height));
+        }
+    }
+
+    @Mod.EventBusSubscriber(modid = Parrier.MOD_ID, value = Dist.CLIENT)
+    public static class ClientForgeEvents {
+        @SubscribeEvent
+        public static void onClientTick(TickEvent.ClientTickEvent event) {
+            if (event.phase != TickEvent.Phase.END) return;
+
+            Minecraft client = Minecraft.getInstance();
+            boolean bl = false;
+            while (PARRY_KEYBIND.consumeClick()) {
+                if (client.player == null || screenFlashed || aiFrozen || movementFrozen || animationsFrozen
+                        || (ParrierConfig.oneParryAtATime && parryAnimationTicks > 0)) break;
+                NetworkHandler.INSTANCE.sendToServer(new ParryPayload(true));
+                parryTicks = 4;
+                bl = true;
+            }
+            if (!bl && parryTicks > 0) {
+                parryTicks--;
+            }
+            if (parryAnimationTicks > 0) {
+                parryAnimationTicks--;
+            }
         }
     }
 }

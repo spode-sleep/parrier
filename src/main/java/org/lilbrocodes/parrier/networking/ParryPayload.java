@@ -1,36 +1,33 @@
 package org.lilbrocodes.parrier.networking;
 
-import net.fabricmc.fabric.api.networking.v1.FabricPacket;
-import net.fabricmc.fabric.api.networking.v1.PacketType;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Identifier;
-import org.lilbrocodes.parrier.Parrier;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkEvent;
 
-public record ParryPayload(boolean bl) implements FabricPacket {
-    public static final Identifier ID = Parrier.PARRY_C2S_ID;
-    public static final PacketType<ParryPayload> TYPE = PacketType.create(ID, ParryPayload::read);
+import java.util.function.Supplier;
 
-    @Override
-    public PacketType<?> getType() {
-        return TYPE;
+public class ParryPayload {
+    private final boolean bl;
+
+    public ParryPayload(boolean bl) {
+        this.bl = bl;
     }
 
-    @Override
-    public void write(PacketByteBuf buf) {
-        buf.writeBoolean(bl);
+    public static void encode(ParryPayload msg, FriendlyByteBuf buf) {
+        buf.writeBoolean(msg.bl);
     }
 
-    public static ParryPayload read(PacketByteBuf buf) {
+    public static ParryPayload decode(FriendlyByteBuf buf) {
         return new ParryPayload(buf.readBoolean());
     }
 
-    public static void registerReceiver() {
-        ServerPlayNetworking.registerGlobalReceiver(ID, (server, player, handler, buf, responseSender) -> server.execute(() -> handle(player)));
-    }
-
-    private static void handle(ServerPlayerEntity player) {
-        new ParryReceiver().handle(player);
+    public static void handle(ParryPayload msg, Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(() -> {
+            ServerPlayer player = ctx.get().getSender();
+            if (player != null) {
+                new ParryReceiver().handle(player);
+            }
+        });
+        ctx.get().setPacketHandled(true);
     }
 }

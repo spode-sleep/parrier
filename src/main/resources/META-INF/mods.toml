@@ -1,0 +1,45 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "All-Rights-Reserved"
+issueTrackerURL = "https://github.com/LilBroCodes/parrier"
+
+[[mods]]
+modId = "parrier"
+version = "${file.jarVersion}"
+displayName = "Parrier"
+logoFile = "icon.png"
+authors = "LilBroCodes, Xavier"
+description = '''
+Backported & Modified Forge version of "ULTRA-PARRY" by Xavier
+'''
+
+[[dependencies.parrier]]
+    modId = "forge"
+    mandatory = true
+    versionRange = "[47,)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.parrier]]
+    modId = "minecraft"
+    mandatory = true
+    versionRange = "[1.20.1,1.21)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.parrier]]
+    modId = "midnightlib"
+    mandatory = true
+    versionRange = "[1.9.2,)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.parrier]]
+    modId = "curios"
+    mandatory = true
+    versionRange = "[5.0.0,)"
+    ordering = "AFTER"
+    side = "BOTH"
+
+[[mixins]]
+config = "parrier.mixins.json"

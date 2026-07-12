@@ -1,71 +1,92 @@
 plugins {
-    id 'fabric-loom' version '1.9.2'
-    id 'maven-publish'
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
 }
 
 version = project.mod_version
-group = project.maven_group
-minecraft_version = project.minecraft_version
-loader_version = project.loader_version
-midnightlib_version = project.midnightlib_version
+group = project.mod_group
 
 base {
-    archivesName = project.archives_base_name
+    archivesName = project.mod_id
 }
 
-loom {
-    accessWidenerPath = file "src/main/resources/parrier.accesswidener"
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: project.minecraft_version
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+
+            arg "-mixin.config=parrier.mixins.json"
+
+            mods {
+                parrier {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        server {
+            workingDirectory project.file('run')
+
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+
+            arg "-mixin.config=parrier.mixins.json"
+
+            mods {
+                parrier {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
 }
 
 repositories {
     maven {
-        name "Modrinth"
+        name = "Modrinth"
         url = "https://api.modrinth.com/maven"
     }
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    minecraft "net.minecraftforge:forge:${project.forge_version}"
 
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    modImplementation include("maven.modrinth:midnightlib:${project.midnightlib_version}")
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    implementation fg.deobf("maven.modrinth:midnightlib:${project.midnightlib_version}")
+    implementation fg.deobf("maven.modrinth:curios:${project.curios_version}")
 }
 
-processResources {
-    inputs.property "version", project.version
-    inputs.property "minecraft_version", minecraft_version
-    inputs.property "loader_version", loader_version
-    inputs.property "midnightlib_version", midnightlib_version
-    filteringCharset "UTF-8"
-
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version,
-                "minecraft_version": minecraft_version,
-                "loader_version": loader_version,
-                "midnightlib_version": midnightlib_version
-    }
+mixin {
+    add sourceSets.main, "parrier.refmap.json"
 }
 
-def targetJavaVersion = 17
 tasks.withType(JavaCompile).configureEach {
     it.options.encoding = "UTF-8"
-    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
-        it.options.release.set(targetJavaVersion)
-    }
-}
-
-java {
-    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
-    if (JavaVersion.current() < javaVersion) {
-        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
-    }
-    withSourcesJar()
 }
 
 jar {
-    from("LICENSE") {
-        rename { "${it}_${project.archivesBaseName}" }
+    manifest {
+        attributes([
+                "Specification-Title"     : "parrier",
+                "Specification-Vendor"    : "${mod_author}",
+                "Specification-Version"   : "1",
+                "Implementation-Title"    : "parrier",
+                "Implementation-Version"  : "${mod_version}",
+                "Implementation-Vendor"   : "${mod_author}",
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                "MixinConfigs"            : "parrier.mixins.json"
+        ])
     }
 }
+
+jar.finalizedBy('reobfJar')

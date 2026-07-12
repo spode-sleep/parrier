@@ -3,19 +3,21 @@
   "minVersion": "0.8",
   "package": "org.lilbrocodes.parrier.mixin",
   "compatibilityLevel": "JAVA_17",
+  "refmap": "parrier.refmap.json",
   "mixins": [
+    "access.AbstractArrowAccessor",
     "freeze.GoalMixin",
     "freeze.LivingEntityMixin",
-    "freeze.ServerWorldMixin",
-    "freeze.WorldMixin"
+    "freeze.ServerLevelMixin",
+    "freeze.LevelMixin"
   ],
   "client": [
-    "animation.HeldItemRendererMixin",
-    "freeze.AnimatedParticleMixin",
-    "freeze.ParticleManagerMixin",
+    "animation.ItemInHandRendererMixin",
+    "freeze.SimpleAnimatedParticleMixin",
+    "freeze.ParticleEngineMixin",
     "freeze.ParticleMixin",
-    "freeze.SpriteAtlasTextureMixin",
-    "parry.MinecraftClientMixin"
+    "freeze.TextureAtlasMixin",
+    "parry.MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1
