@@ -1,6 +1,6 @@
 package org.lilbrocodes.parrier.mixin.freeze;
 
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.world.entity.LivingEntity;
 import org.lilbrocodes.parrier.Parrier;
 import org.lilbrocodes.parrier.client.ParrierClient;
 import org.lilbrocodes.parrier.config.ParrierConfig;

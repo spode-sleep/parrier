@@ -1,7 +1,7 @@
 package org.lilbrocodes.parrier.util;
 
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.lilbrocodes.parrier.config.ParrierConfig;
 import org.lilbrocodes.parrier.networking.FreezeEffectPayload;
 
@@ -10,7 +10,7 @@ import java.util.Map;
 
 public class NetworkUtil {
 
-    public static void send(ServerPlayerEntity player, boolean flashScreen, boolean freezeMovement, boolean freezeAnimations, boolean freezeAi, boolean freezeBlocks, boolean freezeParticles) {
+    public static void send(ServerPlayer player, boolean flashScreen, boolean freezeMovement, boolean freezeAnimations, boolean freezeAi, boolean freezeBlocks, boolean freezeParticles) {
         Map<String, Boolean> data = new HashMap<>();
         data.put("flashScreen", flashScreen);
         data.put("freezeMovement", freezeMovement);
@@ -18,21 +18,21 @@ public class NetworkUtil {
         data.put("freezeAi", freezeAi);
         data.put("freezeBlocks", freezeBlocks);
         data.put("freezeParticles", freezeParticles);
-        ServerPlayNetworking.send(player, new FreezeEffectPayload(data));
+        PacketDistributor.sendToPlayer(player, new FreezeEffectPayload(data));
     }
 
-    public static void handleParryEvent(ServerPlayerEntity source) {
+    public static void handleParryEvent(ServerPlayer source) {
         send(source, ParrierConfig.flashScreen, ParrierConfig.freezeMovement, ParrierConfig.freezeAnimations, ParrierConfig.freezeAi, ParrierConfig.freezeBlocks, ParrierConfig.freezeParticles);
-        for (ServerPlayerEntity player : source.getServerWorld().getPlayers()) {
-            if (player.getUuid() != source.getUuid()) {
+        for (ServerPlayer player : source.serverLevel().players()) {
+            if (player.getUUID() != source.getUUID()) {
                 send(player, false, ParrierConfig.freezeMovement, ParrierConfig.freezeAnimations, ParrierConfig.freezeAi, ParrierConfig.freezeBlocks, ParrierConfig.freezeParticles);
             }
-        };
+        }
     }
 
-    public static void unfreezeClients(ServerPlayerEntity source) {
-        for (ServerPlayerEntity player : source.getServerWorld().getPlayers()) {
+    public static void unfreezeClients(ServerPlayer source) {
+        for (ServerPlayer player : source.serverLevel().players()) {
             send(player, false, false, false, false, false, false);
-        };
+        }
     }
 }

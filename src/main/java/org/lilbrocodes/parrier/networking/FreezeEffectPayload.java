@@ -1,50 +1,44 @@
 package org.lilbrocodes.parrier.networking;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.FabricPacket;
-import net.fabricmc.fabric.api.networking.v1.PacketType;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import org.lilbrocodes.parrier.Parrier;
-import org.lilbrocodes.parrier.client.ParrierClient;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public record FreezeEffectPayload(Map<String, Boolean> state) implements FabricPacket {
-    public static final Identifier ID = Parrier.FREEZE_S2C_ID;
-    public static final PacketType<FreezeEffectPayload> TYPE = PacketType.create(ID, FreezeEffectPayload::read);
+public record FreezeEffectPayload(Map<String, Boolean> state) implements CustomPacketPayload {
+    public static final Type<FreezeEffectPayload> TYPE = new Type<>(Parrier.FREEZE_S2C_ID);
 
-    @Override
-    public void write(PacketByteBuf packetByteBuf) {
-        packetByteBuf.writeVarInt(state.size());
+    public static final StreamCodec<RegistryFriendlyByteBuf, FreezeEffectPayload> STREAM_CODEC = new StreamCodec<>() {
+        @Override
+        public FreezeEffectPayload decode(RegistryFriendlyByteBuf buf) {
+            int size = buf.readVarInt();
+            Map<String, Boolean> state = new HashMap<>();
 
-        for (Map.Entry<String, Boolean> entry : state.entrySet()) {
-            packetByteBuf.writeString(entry.getKey());
-            packetByteBuf.writeBoolean(entry.getValue());
-        }
-    }
+            for (int i = 0; i < size; i++) {
+                String key = buf.readUtf();
+                boolean value = buf.readBoolean();
+                state.put(key, value);
+            }
 
-    public static FreezeEffectPayload read(PacketByteBuf packetByteBuf) {
-        int size = packetByteBuf.readVarInt();
-
-        Map<String, Boolean> state = new java.util.HashMap<>();
-
-        for (int i = 0; i < size; i++) {
-            String key = packetByteBuf.readString();
-            Boolean value = packetByteBuf.readBoolean();
-            state.put(key, value);
+            return new FreezeEffectPayload(state);
         }
 
-        return new FreezeEffectPayload(state);
-    }
+        @Override
+        public void encode(RegistryFriendlyByteBuf buf, FreezeEffectPayload payload) {
+            buf.writeVarInt(payload.state().size());
+
+            for (Map.Entry<String, Boolean> entry : payload.state().entrySet()) {
+                buf.writeUtf(entry.getKey());
+                buf.writeBoolean(entry.getValue());
+            }
+        }
+    };
 
     @Override
-    public PacketType<?> getType() {
+    public Type<? extends CustomPacketPayload> type() {
         return TYPE;
-    }
-
-    public static void registerReceiver() {
-        ClientPlayNetworking.registerGlobalReceiver(ID, ParrierClient::handleFreezePacket);
     }
 }

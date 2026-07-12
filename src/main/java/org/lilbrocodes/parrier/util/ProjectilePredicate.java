@@ -1,21 +1,22 @@
 package org.lilbrocodes.parrier.util;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.projectile.ArrowEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.Vec3;
 import org.lilbrocodes.parrier.config.ParrierConfig;
+import org.lilbrocodes.parrier.mixin.AbstractArrowAccessor;
 
 import java.util.UUID;
 
 public class ProjectilePredicate {
 
     public static boolean test(Entity entity, UUID testerUuid) {
-        boolean ret = false;
-        if (entity instanceof ArrowEntity arrowEntity) {
-            ret = !arrowEntity.inGround;
-        } else ret = entity instanceof ProjectileEntity projectileEntity && !projectileEntity.getVelocity().equals(new Vec3d(0,0,0));
+        boolean ret;
+        if (entity instanceof Arrow arrowEntity) {
+            ret = !((AbstractArrowAccessor) arrowEntity).isInGround();
+        } else ret = entity instanceof Projectile projectile && !projectile.getDeltaMovement().equals(new Vec3(0, 0, 0));
         if (ParrierConfig.reParry) return ret;
-        else return (!entity.getCommandTags().contains(testerUuid.toString()) && ret);
+        else return (!entity.getTags().contains(testerUuid.toString()) && ret);
     }
 }

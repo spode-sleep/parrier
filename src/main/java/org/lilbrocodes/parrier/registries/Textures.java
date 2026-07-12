@@ -1,11 +1,8 @@
 package org.lilbrocodes.parrier.registries;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
+import org.lilbrocodes.parrier.Parrier;
 
 public class Textures {
-    public static final Identifier PARRY_OVERLAY = new Identifier("parrier", "textures/misc/parry_overlay.png");
-    
-    public static void register() {
-
-    }
+    public static final ResourceLocation PARRY_OVERLAY = ResourceLocation.fromNamespaceAndPath(Parrier.MOD_ID, "textures/misc/parry_overlay.png");
 }

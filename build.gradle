@@ -1,71 +1,78 @@
 plugins {
-    id 'fabric-loom' version '1.9.2'
+    id 'net.neoforged.moddev' version '2.0.141'
     id 'maven-publish'
 }
 
 version = project.mod_version
 group = project.maven_group
-minecraft_version = project.minecraft_version
-loader_version = project.loader_version
-midnightlib_version = project.midnightlib_version
 
 base {
     archivesName = project.archives_base_name
 }
 
-loom {
-    accessWidenerPath = file "src/main/resources/parrier.accesswidener"
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+
+neoForge {
+    version = project.neoforge_version
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+    }
+
+    mods {
+        parrier {
+            sourceSet sourceSets.main
+        }
+    }
 }
 
 repositories {
     maven {
-        name "Modrinth"
+        name = "Modrinth"
         url = "https://api.modrinth.com/maven"
+        content {
+            includeGroup "maven.modrinth"
+        }
     }
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    modImplementation include("maven.modrinth:midnightlib:${project.midnightlib_version}")
+    implementation "maven.modrinth:midnightlib:${project.midnightlib_version}"
+    implementation "maven.modrinth:curios:${project.curios_version}"
 }
 
 processResources {
-    inputs.property "version", project.version
-    inputs.property "minecraft_version", minecraft_version
-    inputs.property "loader_version", loader_version
-    inputs.property "midnightlib_version", midnightlib_version
-    filteringCharset "UTF-8"
+    var replaceProperties = [
+            minecraft_version: project.minecraft_version,
+            mod_version      : project.mod_version,
+            mod_id           : project.mod_id
+    ]
+    inputs.properties replaceProperties
 
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version,
-                "minecraft_version": minecraft_version,
-                "loader_version": loader_version,
-                "midnightlib_version": midnightlib_version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand replaceProperties + [version: project.version]
     }
 }
 
-def targetJavaVersion = 17
 tasks.withType(JavaCompile).configureEach {
     it.options.encoding = "UTF-8"
-    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
-        it.options.release.set(targetJavaVersion)
-    }
-}
-
-java {
-    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
-    if (JavaVersion.current() < javaVersion) {
-        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
-    }
-    withSourcesJar()
 }
 
 jar {
-    from("LICENSE") {
+    from("LICENSE.txt") {
         rename { "${it}_${project.archivesBaseName}" }
     }
 }

@@ -1,0 +1,42 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+license = "All-Rights-Reserved"
+
+[[mods]]
+modId = "parrier"
+version = "${version}"
+displayName = "Parrier"
+logoFile = "assets/parrier/icon.png"
+authors = "LilBroCodes, Xavier"
+description = '''Backported & Modified fabric version of "ULTRA-PARRY" by Xavier, ported to NeoForge.'''
+
+[[mixins]]
+config = "parrier.mixins.json"
+
+[[dependencies.parrier]]
+modId = "neoforge"
+mandatory = true
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.parrier]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.parrier]]
+modId = "midnightlib"
+mandatory = true
+versionRange = "[1.9.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.parrier]]
+modId = "curios"
+mandatory = true
+versionRange = "[9.0.0,)"
+ordering = "AFTER"
+side = "BOTH"

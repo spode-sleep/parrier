@@ -1,10 +1,9 @@
 package org.lilbrocodes.parrier.util;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 public class Environment {
     public static boolean isClient() {
-        return FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
+        return FMLEnvironment.dist.isClient();
     }
 }

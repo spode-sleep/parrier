@@ -1,6 +1,6 @@
 package org.lilbrocodes.parrier.mixin.freeze;
 
-import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import org.lilbrocodes.parrier.Parrier;
 import org.lilbrocodes.parrier.client.ParrierClient;
 import org.lilbrocodes.parrier.config.ParrierConfig;
