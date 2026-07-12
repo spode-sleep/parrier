@@ -13,6 +13,8 @@ public class ParrierConfig extends MidnightConfig {
     @Entry(category = PARRY_OPTIONS) public static boolean reParry = false;
     @Comment(category = PARRY_OPTIONS, centered = true) public static String backParryComment;
     @Entry(category = PARRY_OPTIONS) public static boolean backParry = false;
+    @Comment(category = PARRY_OPTIONS, centered = true) public static String oneParryAtATimeComment;
+    @Entry(category = PARRY_OPTIONS) public static boolean oneParryAtATime = false;
 
     @Entry(category = FREEZE_OPTIONS) public static int gameFreezeTicks = 20;
     @Comment(category = FREEZE_OPTIONS, centered = true) public static String gameFreezeRangeComment;

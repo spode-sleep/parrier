@@ -14,7 +14,8 @@
     "freeze.AnimatedParticleMixin",
     "freeze.ParticleManagerMixin",
     "freeze.ParticleMixin",
-    "freeze.SpriteAtlasTextureMixin"
+    "freeze.SpriteAtlasTextureMixin",
+    "parry.MinecraftClientMixin"
   ],
   "injectors": {
     "defaultRequire": 1

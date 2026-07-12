@@ -16,8 +16,8 @@ public class ParryVelocityHandler {
 
         if (ParrierConfig.backParry && context.projectile.getOwner() != null && context.projectile.getOwner() != context.player) {
             Vec3d ownerPos = context.projectile.getOwner().getEyePos();
-            Vec3d directionToOwner = ownerPos.subtract(context.projectile.getPos()).normalize();
-            velocity = directionToOwner.multiply(velocity.length()).normalize();
+            Vec3d directionToOwner = ownerPos.subtract(position).normalize();
+            velocity = directionToOwner.multiply(velocity.length());
         } else {
             velocity = context.player.getRotationVector().normalize().multiply(velocity.length());
         }

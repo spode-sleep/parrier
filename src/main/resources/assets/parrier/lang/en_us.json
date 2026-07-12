@@ -17,8 +17,10 @@
   "parrier.midnightconfig.parryStrength": "Parry Strength",
   "parrier.midnightconfig.reParry": "ReParry",
   "parrier.midnightconfig.backParry": "BackParry",
+  "parrier.midnightconfig.oneParryAtATime": "One Parry At A Time",
   "parrier.midnightconfig.parryStrengthComment": "§7When you parry a projectile, it's velocity will be multiplied by this amount.",
   "parrier.midnightconfig.reParryComment": "§7If enabled, you will be able to parry projectiles multiple times.",
   "parrier.midnightconfig.backParryComment": "§7If enabled, projectiles will be sent towards their owner (Entity who shot the projectile) if that exists.",
+  "parrier.midnightconfig.oneParryAtATimeComment": "§7If enabled, you cannot attack or parry again while the parry animation is playing.",
   "parrier.midnightconfig.title": "Parrier"
 }

@@ -15,6 +15,7 @@ import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
+import org.lilbrocodes.parrier.config.ParrierConfig;
 import org.lilbrocodes.parrier.networking.FreezeEffectPayload;
 import org.lilbrocodes.parrier.networking.ParryPayload;
 import org.lilbrocodes.parrier.registries.Textures;
@@ -29,7 +30,14 @@ public class ParrierClient implements ClientModInitializer {
             "category.parrier.parrier"
     );
 
+    // Length of the parry animation (arm pose + screen flash) that "OneParryAtATime" locks
+    // attacking/re-parrying for. This is intentionally independent of the configurable
+    // gameFreezeTicks duration (which can be disabled/changed), so the lock always covers
+    // the animation regardless of freeze settings. Not currently config-exposed.
+    public static final int PARRY_ANIMATION_TICKS = 20;
+
     public static int parryTicks = 0;
+    public static int parryAnimationTicks = 0;
 
     public static boolean screenFlashed = false;
     public static boolean aiFrozen = false;
@@ -46,13 +54,17 @@ public class ParrierClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             boolean bl = false;
             while (PARRY_KEYBIND.wasPressed()) {
-                if (client.player == null || screenFlashed || aiFrozen || movementFrozen || animationsFrozen) break;
+                if (client.player == null || screenFlashed || aiFrozen || movementFrozen || animationsFrozen
+                        || (ParrierConfig.oneParryAtATime && parryAnimationTicks > 0)) break;
                 ClientPlayNetworking.send(new ParryPayload(true));
                 parryTicks = 4;
                 bl = true;
             }
             if (!bl && parryTicks > 0) {
                 parryTicks --;
+            }
+            if (parryAnimationTicks > 0) {
+                parryAnimationTicks --;
             }
         });
 
@@ -84,5 +96,8 @@ public class ParrierClient implements ClientModInitializer {
         animationsFrozen = freezeState.get("freezeAnimations");
         blocksFrozen = freezeState.get("freezeBlocks");
         particlesFrozen = freezeState.get("freezeParticles");
+        if (screenFlashed) {
+            parryAnimationTicks = PARRY_ANIMATION_TICKS;
+        }
     }
 }
